@@ -107,6 +107,67 @@
     #mpEdit { margin-top: 12px; padding: 12px; border: 1px dashed #ffb300; border-radius: 10px; font-size: .85rem; background: rgba(255,179,0,.04); }
     #mpEdit textarea { width: 100%; height: 130px; box-sizing: border-box; font-family: monospace; font-size: .78rem; background: rgba(0,0,0,.35); color: inherit; border: 1px solid var(--mp-border); border-radius: 6px; padding: 8px; margin-top: 8px; }
     @media (max-width: 860px) { .mp-body { grid-template-columns: 1fr; } .mp-panel { max-height: none; } .mp-view { height: 62vh; } }
+
+    /* ===== Full-screen map layout (map is the background, UI floats on top) ===== */
+    html, body { height: 100%; overflow: hidden; }
+    footer { display: none !important; }
+    .mp { position: fixed; left: 0; right: 0; bottom: 0; top: 60px; z-index: 1; max-width: none; margin: 0; padding: 0; overflow: hidden; --side-w: 380px; --glass: rgba(16,18,34,.9); --ease: cubic-bezier(.4,0,.2,1); }
+    .mp-view { position: absolute; inset: 0; height: auto; min-height: 0; border: 0; border-radius: 0; cursor: grab; }
+    body.edit .mp-view { border: 0; box-shadow: none; }
+    .mp::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 30; border: 3px solid transparent; transition: border-color .2s; }
+    body.edit .mp::after { border-color: rgba(255,179,0,.55); }
+    #mpSystem { background: #050a18; transition: left .26s var(--ease), bottom .26s var(--ease); }
+    .mp:not(.collapsed) #mpSystem { left: var(--side-w); }
+
+    /* Sidebar */
+    .mp-side { position: absolute; left: 0; top: 0; bottom: 0; width: var(--side-w); z-index: 20; display: flex; flex-direction: column; background: var(--mp-card); border-right: 1px solid var(--mp-border); box-shadow: 4px 0 24px rgba(0,0,0,.45); transition: transform .26s var(--ease); }
+    .mp.collapsed .mp-side { transform: translateX(-100%); box-shadow: none; }
+    .mp-side-head { padding: 14px 16px 12px; border-bottom: 1px solid var(--mp-border); }
+    .mp-side-head h1 { margin: 2px 0 10px; font-size: 1.3rem; }
+    .mp-side-head input[type=search] { width: 100%; max-width: none; min-width: 0; box-sizing: border-box; border-radius: 999px; padding: 9px 16px; }
+    .mp-panel { flex: 1 1 auto; min-height: 0; max-height: none; border: 0; border-radius: 0; background: transparent; padding: 14px 16px; }
+    #mpEdit { flex: none; margin: 0; max-height: 42%; overflow: auto; border: 0; border-top: 1px dashed #ffb300; border-radius: 0; padding: 10px 14px; }
+    #mpEdit textarea { height: 90px; }
+    .mp .mp-toggle { position: absolute; z-index: 21; top: 84px; left: var(--side-w); width: 22px; height: 56px; padding: 0; border-radius: 0 10px 10px 0; border: 1px solid var(--mp-border); border-left: 0; background: var(--mp-card); color: inherit; transition: left .26s var(--ease), bottom .26s var(--ease); }
+    .mp .mp-toggle:hover { background: var(--mp-card); }
+    .mp.collapsed .mp-toggle { left: 0; }
+    .mp-toggle span { display: inline-block; font-size: 1.5rem; line-height: 1; transition: transform .26s var(--ease); }
+    .mp.collapsed .mp-toggle span { transform: rotate(180deg); }
+
+    /* Floating filters + view controls */
+    .mp-top { position: absolute; z-index: 10; top: 12px; left: calc(var(--side-w) + 34px); right: 12px; display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; pointer-events: none; transition: left .26s var(--ease); }
+    .mp.collapsed .mp-top { left: 34px; }
+    .mp .mp-chips { margin: 0; flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; overflow-x: auto; padding: 2px; scrollbar-width: none; }
+    .mp-chips::-webkit-scrollbar { display: none; }
+    .mp .mp-chip { flex: none; pointer-events: auto; background: var(--glass); box-shadow: 0 1px 5px rgba(0,0,0,.45); padding: 6px 12px !important; }
+    .mp .mp-chip:hover { background: rgba(40,44,76,.96); }
+    .mp-tools { pointer-events: auto; display: flex; gap: 8px; flex: none; align-items: center; padding: 4px; border-radius: 12px; background: var(--glass); border: 1px solid var(--mp-border); box-shadow: 0 1px 6px rgba(0,0,0,.45); backdrop-filter: blur(8px); }
+    .mp .mp-ctrl { top: auto; bottom: 28px; right: 14px; }
+    .mp-ctrl button { border-radius: 10px; box-shadow: 0 1px 5px rgba(0,0,0,.5); }
+    .mp-note { left: calc(var(--side-w) + 34px); bottom: 10px; transition: left .26s var(--ease); }
+    .mp.collapsed .mp-note { left: 34px; }
+    .mp-coords { right: 64px; bottom: 10px; }
+
+    /* Google-style teardrop pins: the tip sits exactly on the pin's x/y */
+    .mp-pin .g { left: -14px; top: -34px; transform: rotate(-45deg); border-radius: 50% 50% 50% 0; }
+    .mp-pin .g b { display: block; font-style: normal; line-height: 1; transform: rotate(45deg); }
+    .mp-pin::after { content: ""; position: absolute; left: -5px; top: -2px; width: 10px; height: 4px; border-radius: 50%; background: rgba(0,0,0,.5); filter: blur(1px); }
+    .mp-pin .lb { left: 20px; top: -20px; }
+    .mp-pin:hover .g { filter: brightness(1.12); }
+
+    @media (max-width: 760px) {
+      .mp-side { top: auto; width: 100%; height: 46%; border-right: 0; border-top: 1px solid var(--mp-border); border-radius: 16px 16px 0 0; box-shadow: 0 -4px 24px rgba(0,0,0,.45); }
+      .mp.collapsed .mp-side { transform: translateY(100%); }
+      .mp .mp-toggle, .mp.collapsed .mp-toggle { top: auto; left: 50%; margin-left: -32px; bottom: 46%; width: 64px; height: 24px; border: 1px solid var(--mp-border); border-bottom: 0; border-radius: 10px 10px 0 0; }
+      .mp.collapsed .mp-toggle { bottom: 0; }
+      .mp-toggle span { transform: rotate(-90deg); } .mp.collapsed .mp-toggle span { transform: rotate(90deg); }
+      .mp-top, .mp.collapsed .mp-top { left: 10px; right: 10px; flex-direction: column; gap: 8px; }
+      .mp-tools { align-self: flex-start; max-width: 100%; overflow-x: auto; }
+      .mp-chips { width: 100%; }
+      .mp .mp-ctrl { bottom: calc(46% + 34px); } .mp.collapsed .mp-ctrl { bottom: 34px; }
+      .mp-coords { bottom: calc(46% + 30px); } .mp-note { display: none; }
+      .mp:not(.collapsed) #mpSystem { left: 0; bottom: 46%; }
+    }
   </style>
 </head>
 <body>
@@ -120,54 +181,60 @@
     </div>
   </nav>
 
-  <main class="mp">
-    <a class="mp-back" id="mpBack" href="wiki.html">&larr; Back to the Wiki</a>
-    <div class="mp-bar">
-      <h1>Trappist Atlas</h1>
-      <div class="mp-tabs">
-        <button id="tabSystem" data-view="system">Trappist System</button>
-        <button id="tabWorld" data-view="world" class="on">Trappist 1d</button>
+  <main class="mp" id="mpStage">
+    <div class="mp-view" id="mpView">
+      <div id="mpWorld">
+        <canvas id="mpCanvas"></canvas>
+        <svg id="mpLines"></svg>
+        <div id="mpPins"></div>
       </div>
-      <input id="mpSearch" type="search" placeholder="Search places…" aria-label="Search places">
-      <select id="mpLayer" aria-label="Timeline">
-        <option value="main">Main timeline</option>
-        <option value="alt">Alternate timeline</option>
-        <option value="both">Both timelines</option>
-      </select>
-      <<button id="mpEditBtn" title="Toggle Creative Mode to add, drag, edit, and export pins">Creative Mode</button>
+      <div id="mpSystem" hidden></div>
     </div>
-    <div class="mp-chips" id="mpChips"></div>
 
-    <div class="mp-body">
-      <div class="mp-view" id="mpView">
-        <div id="mpWorld">
-          <canvas id="mpCanvas"></canvas>
-          <svg id="mpLines"></svg>
-          <div id="mpPins"></div>
-          <div class="mp-ctrl">
-            <button id="zIn" aria-label="Zoom in">+</button>
-            <button id="zOut" aria-label="Zoom out">&minus;</button>
-            <button id="zFit" aria-label="Reset view">&#8962;</button>
-          </div>
-          <div class="mp-note" id="mpNote">Drag to pan, scroll or pinch to zoom, tap a pin for its story.</div>
-          <div class="mp-coords" id="mpCoords" hidden>x: 0, y: 0 px</div>
+    <div class="mp-top">
+      <div class="mp-chips" id="mpChips"></div>
+      <div class="mp-tools">
+        <div class="mp-tabs">
+          <button id="tabSystem" data-view="system">Trappist System</button>
+          <button id="tabWorld" data-view="world" class="on">Trappist 1d</button>
         </div>
-        <div id="mpSystem" hidden></div>
+        <select id="mpLayer" aria-label="Timeline">
+          <option value="main">Main timeline</option>
+          <option value="alt">Alternate timeline</option>
+          <option value="both">Both timelines</option>
+        </select>
+        <button id="mpEditBtn" title="Toggle Creative Mode to add, drag, edit, and export pins">Creative Mode</button>
       </div>
-      <aside class="mp-panel" id="mpPanel" aria-live="polite"></aside>
     </div>
 
-    <div id="mpEdit" hidden>
-      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
-        <div><b>Creative Mode Active (Native Pixel Space).</b> Drag pins or line handles (<b>S</b> / <b>E</b>) to move them, click a pin to edit details, or <b>click empty map space</b> to drop a new pin.</div>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+    <div id="mpHud">
+      <div class="mp-ctrl">
+        <button id="zIn" aria-label="Zoom in">+</button>
+        <button id="zOut" aria-label="Zoom out">&minus;</button>
+        <button id="zFit" aria-label="Reset view">&#8962;</button>
+      </div>
+      <div class="mp-note" id="mpNote">Drag to pan, scroll or pinch to zoom, double-click to zoom in, tap a pin for its story.</div>
+      <div class="mp-coords" id="mpCoords" hidden>x: 0, y: 0 px</div>
+    </div>
+
+    <aside class="mp-side" id="mpSide">
+      <div class="mp-side-head">
+        <a class="mp-back" id="mpBack" href="wiki.html">&larr; Back to the Wiki</a>
+        <h1>Trappist Atlas</h1>
+        <input id="mpSearch" type="search" placeholder="Search places…" aria-label="Search places">
+      </div>
+      <div class="mp-panel" id="mpPanel" aria-live="polite"></div>
+      <div id="mpEdit" hidden>
+        <div><b>Creative Mode (native pixel space).</b> Drag pins or line handles (<b>S</b> / <b>E</b>), click a pin to edit it, or <b>click empty map space</b> to drop a new pin.</div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">
           <button id="mpDownloadHtml" class="btn-gold">Download finished HTML</button>
           <button id="mpCopy">Copy PINS array</button>
           <button id="mpReset" class="btn-danger">Reset changes</button>
         </div>
+        <textarea id="mpPosOut" readonly></textarea>
       </div>
-      <textarea id="mpPosOut" readonly></textarea>
-    </div>
+    </aside>
+    <button class="mp-toggle" id="mpSideToggle" aria-label="Toggle sidebar" aria-expanded="true" title="Collapse sidebar"><span>&#8249;</span></button>
   </main>
 
   <footer>
@@ -203,11 +270,12 @@ const DEFAULT_PINS = [
   {"id":"protogen_cafe","name":"Protogen Cafe","cat":"business","x":753,"y":499,"guess":true,"wiki":"protogen_cafe","who":["midnight","heila"],"desc":"Built by Midnight in the same building as her apartment. It cost a lot to run, so it was bought by Protocord. Heila worked here."},
   {"id":"protocord","name":"Protocord Headquarters","cat":"business","x":415,"y":695,"guess":true,"wiki":"protocord","desc":"The Trappist 1d business conglomerate. It buys what it sees and strips it to maximize profit, and it owns both cafes."},
   {"id":"shores","name":"Protogenian Shores","cat":"landmark","x":764,"y":488,"guess":true,"wiki":"heila","who":["heila","midnight","teskasu","javaberus"],"desc":"Where the kidnappers’ boat was shot down. Heila, Midnight, Teskasu and Javaberus had been taken by a dark web organization planning to sell them to the highest bidder, and they escaped here."},
-  {"id":"barrier","name":"The Tidal Barrier","cat":"landmark","x":930,"y":352,"line":[-14,39,-3,-34],"guess":false,"wiki":"story","desc":"A massive construction project between an island and Protogenia to stop tidal floods. Protogens, who had replaced many human jobs, did the building, which made the lower-class humans even angrier."},
+  {"id":"barrier","name":"The Tidal Barrier","cat":"landmark","x":930,"y":352,"line":[-10,10,10,-10],"guess":false,"wiki":"story","desc":"A massive construction project between an island and Protogenia to stop tidal floods. Protogens, who had replaced many human jobs, did the building, which made the lower-class humans even angrier."},
   {"id":"island","name":"The Island","cat":"nature","x":927,"y":318,"guess":true,"wiki":"story","desc":"The island that the tidal barrier connects to Protogenia."},
   {"id":"aerolune","name":"Mt. Aerolune","cat":"mountain","x":745,"y":521,"guess":true,"wiki":"javaberus","who":["javaberus","strautiner"],"desc":"Javaberus later disappeared into Mt. Aerolune and was never heard from again. Strautiner’s Cave is somewhere inside."},
   {"id":"cave","name":"Strautiner’s Cave","cat":"lab","x":747,"y":524,"guess":true,"wiki":"strautiner","who":["strautiner","teskasu"],"desc":"Strautiner 1 (main timeline) lives here and breathes sulfur instead of oxygen. Teskasu found him while hiking to look for his lost sibling, nearly suffocated him, and had to put him back in his sealed-off environment."},
   {"id":"dust_house","name":"Dust House Cafe","cat":"business","x":1791,"y":416,"guess":false,"wiki":"dust_house_cafe","desc":"Built on Continent 2 for an English story who lost their world. Protocord bought it, creating a small treaty between a small group of humans and one big business protogen."},
+  {"id":"alt_ruins","name":"Superstructure Ruins","cat":"lab","x":1582,"y":227,"layer":"alt","guess":true,"wiki":"strautiner","who":["strautiner"],"desc":"Strautiner 2 (alternate timeline) lived in the ruins of an ancient superstructure from the Rain World lore. During the time of the Watcher, as the ruins collapsed, he was teleported to the lab’s ruins."},
   {"id":"alt_lab","name":"Overgrown Laboratory Ruins","cat":"lab","x":1149,"y":578,"guess":true,"wiki":"strautiner","who":["strautiner"],"desc":"A secret government mission to build biological AI from the ancient code. Out of every species tested, cats fit best. Teskasu and Javaberus were among the first prototypes born here, and later whole warehouses were filled with protogens.\nOver age the lab’s became ruins, tampered with by nature’s overgrowth. Strautiner 2 was teleported into the real world as stone by machines here."}
 ];
 /* PINS_END */
@@ -332,6 +400,19 @@ function terrainJob(TW, TH, done) {
 /* ====================== STAGE (1:1 NATIVE PIXEL PROJECTION) ====================== */
 const viewEl = $('mpView'), worldEl = $('mpWorld'), cvs = $('mpCanvas'), cctx = cvs.getContext('2d'), pinsEl = $('mpPins'), linesEl = $('mpLines');
 const view = { s: 1, x: 0, y: 0, min: .2 }, MAXZ = 6;
+const stage = $('mpStage'), sideEl = $('mpSide'), narrow = window.matchMedia('(max-width: 760px)');
+let dragOff = [0, 0];
+function syncNav() { const nb = document.querySelector('.navbar'); stage.style.top = (nb ? Math.max(0, Math.round(nb.getBoundingClientRect().bottom)) : 0) + 'px'; }
+function setSide(open) { stage.classList.toggle('collapsed', !open); const t = $('mpSideToggle'); t.setAttribute('aria-expanded', open); t.title = open ? 'Collapse sidebar' : 'Expand sidebar'; }
+$('mpSideToggle').addEventListener('click', () => setSide(stage.classList.contains('collapsed')));
+function clientToMapF(cx, cy) { const r = viewEl.getBoundingClientRect(); return [(cx - r.left - view.x) / view.s, (cy - r.top - view.y) / view.s]; }
+function visCenter() { // centre of the part of the map not covered by the sidebar
+  const vw = viewEl.clientWidth, vh = viewEl.clientHeight;
+  if (stage.classList.contains('collapsed')) return [vw / 2, vh / 2];
+  if (narrow.matches) return [vw / 2, (vh - sideEl.offsetHeight) / 2];
+  return [sideEl.offsetWidth + (vw - sideEl.offsetWidth) / 2, vh / 2];
+}
+function coverMin() { return Math.max(viewEl.clientWidth / SW, viewEl.clientHeight / SH); }
 let selected = null, editing = false, layer = 'main', query = '', cats = new Set(Object.keys(CATS)), mode = 'world';
 let src = null, srcW = 1, srcH = 1, dpr = 1;
 let pinEls = {}, shown = {};
@@ -379,7 +460,7 @@ function clampPan() {
 }
 function fit() {
   const vw = viewEl.clientWidth, vh = viewEl.clientHeight;
-  view.min = Math.min(vw / SW, vh / SH); view.s = view.min; clampPan(); applyView();
+  view.min = coverMin(); view.s = view.min; view.x = (vw - SW * view.s) / 2; view.y = (vh - SH * view.s) / 2; clampPan(); applyView();
 }
 function zoomAt(cx, cy, ns) {
   ns = clamp(ns, view.min, MAXZ);
@@ -388,7 +469,7 @@ function zoomAt(cx, cy, ns) {
 let anim = 0;
 function flyTo(px, py, ns) {
   const vw = viewEl.clientWidth, vh = viewEl.clientHeight, s1 = clamp(ns, view.min, MAXZ);
-  let tx = vw / 2 - px * s1, ty = vh / 2 - py * s1;
+  const [ccx, ccy] = visCenter(); let tx = ccx - px * s1, ty = ccy - py * s1;
   const cw = SW * s1, ch = SH * s1;
   tx = cw <= vw ? (vw - cw) / 2 : clamp(tx, vw - cw, 0); ty = ch <= vh ? (vh - ch) / 2 : clamp(ty, vh - ch, 0);
   const s0 = view.s, x0 = view.x, y0 = view.y, t0 = performance.now(); cancelAnimationFrame(anim);
@@ -419,7 +500,7 @@ function buildPins() {
     b.setAttribute('aria-label', p.name);
     const catObj = CATS[p.cat] || CATS.landmark;
     b.style.setProperty('--pc', catObj.c);
-    b.innerHTML = '<span class="g">' + catObj.g + '</span><span class="lb"></span>';
+    b.innerHTML = '<span class="g"><b>' + catObj.g + '</b></span><span class="lb"></span>';
     b.querySelector('.lb').textContent = p.name;
     pinsEl.appendChild(b);
     pinEls[p.id] = b;
@@ -437,7 +518,7 @@ function refreshPins() {
     el.classList.toggle('guess', !!p.guess);
     const catObj = CATS[p.cat] || CATS.landmark;
     el.style.setProperty('--pc', catObj.c);
-    el.querySelector('.g').textContent = catObj.g;
+    el.querySelector('.g b').textContent = catObj.g;
     el.querySelector('.lb').textContent = p.name;
   });
 }
@@ -507,6 +588,7 @@ viewEl.addEventListener('pointerdown', (e) => {
   downPin = ptrs.size === 1 && pin ? PINS.find(p => p.id === pin.dataset.id) : null;
   if (editing && pin && ptrs.size === 1) {
     dragPin = PINS.find(p => p.id === pin.dataset.id);
+    const f0 = clientToMapF(e.clientX, e.clientY); dragOff = [f0[0] - dragPin.x, f0[1] - dragPin.y];
     selected = dragPin;
     refreshPins();
     positionPins();
@@ -545,7 +627,8 @@ viewEl.addEventListener('pointermove', (e) => {
 
   if (dragPin) {
     moved = true;
-    const [mx, my] = clientToMapPx(e.clientX, e.clientY);
+    const [fx, fy] = clientToMapF(e.clientX, e.clientY);
+    const mx = Math.round(clamp(fx - dragOff[0], 0, SW)), my = Math.round(clamp(fy - dragOff[1], 0, SH));
     dragPin.x = mx;
     dragPin.y = my;
     positionPins();
@@ -618,9 +701,13 @@ function endPtr(e) {
 viewEl.addEventListener('pointerup', endPtr);
 viewEl.addEventListener('pointercancel', endPtr);
 viewEl.addEventListener('contextmenu', (e) => e.preventDefault());
+viewEl.addEventListener('dblclick', (e) => {
+  if (mode !== 'world' || editing || e.target.closest('.mp-pin')) return;
+  const r = viewEl.getBoundingClientRect(); zoomAt(e.clientX - r.left, e.clientY - r.top, view.s * 1.8);
+});
 viewEl.addEventListener('wheel', (e) => {
   if (mode !== 'world') return; e.preventDefault();
-  const r = viewEl.getBoundingClientRect(); zoomAt(e.clientX - r.left, e.clientY - r.top, view.s * (e.deltaY < 0 ? 1.18 : 1 / 1.18));
+  const r = viewEl.getBoundingClientRect(); zoomAt(e.clientX - r.left, e.clientY - r.top, view.s * Math.exp(-clamp(e.deltaY, -120, 120) * 0.0018));
 }, { passive: false });
 pinsEl.addEventListener('click', (e) => {
   const pin = e.target.closest('.mp-pin'); if (!pin || e.detail !== 0) return;
@@ -631,20 +718,18 @@ $('zOut').addEventListener('click', () => zoomAt(viewEl.clientWidth / 2, viewEl.
 $('zFit').addEventListener('click', () => { selected = null; placePins(); fit(); renderPanel(); });
 
 function handleResize() {
-  const oldMin = view.min;
+  syncNav();
+  const atMin = view.s <= view.min * 1.001;
   sizeCanvas();
-  view.min = Math.min(viewEl.clientWidth / SW, viewEl.clientHeight / SH);
-  if (view.s <= oldMin * 1.001 || view.s < view.min) {
-    view.s = view.min;
-  }
-  clampPan();
-  applyView();
+  if (atMin || view.s < coverMin()) fit(); else { view.min = coverMin(); clampPan(); applyView(); }
 }
 window.addEventListener('resize', handleResize);
+window.addEventListener('load', syncNav);
 
 /* ====================== PANEL & CREATIVE INSPECTOR ====================== */
 function esc(s) { return String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 function select(p, fly) {
+  if (p) setSide(true);
   selected = p; placePins(); renderPanel();
   if (p && fly) { flyTo(p.x, p.y, Math.max(view.s, 1.35)); }
 }
@@ -804,7 +889,7 @@ function renderPanel() {
       `<p>${esc(p.desc)}</p>` +
       (p.who && p.who.length ? '<div class="mp-who">' + p.who.map(w => `<a href="${WIKI}#${w}">${WHO[w]}</a>`).join('') + '</div>' : '') +
       `<a class="mp-go" href="${WIKI}#${p.wiki}">Read more in the wiki</a><button id="mpClose">Back to all places</button>`;
-    $('mpClose').addEventListener('click', () => { selected = null; placePins(); renderPanel(); fit(); });
+    $('mpClose').addEventListener('click', () => { selected = null; placePins(); renderPanel(); });
     return;
   }
   const list = PINS.filter(visible);
@@ -853,7 +938,7 @@ $('mpSystem').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.ke
 /* ====================== MODES, FILTERS, CREATIVE EXPORT ====================== */
 function setMode(m) {
   mode = m; $('tabSystem').classList.toggle('on', m === 'system'); $('tabWorld').classList.toggle('on', m === 'world');
-  $('mpWorld').hidden = m !== 'world'; $('mpSystem').hidden = m !== 'system';
+  $('mpWorld').hidden = m !== 'world'; $('mpSystem').hidden = m !== 'system'; $('mpHud').hidden = m !== 'world';
   ['mpSearch', 'mpLayer', 'mpEditBtn'].forEach(id => $(id).hidden = m !== 'world'); $('mpChips').hidden = m !== 'world';
   if (m === 'system') { selPlanet = null; renderPlanetPanel(null); $('mpEdit').hidden = true; }
   else {
@@ -877,7 +962,8 @@ $('tabWorld').addEventListener('click', () => setMode('world'));
     el.appendChild(b);
   });
 })();
-$('mpSearch').addEventListener('input', function () { query = this.value.trim().toLowerCase(); placePins(); if (!selected) renderPanel(); });
+$('mpSearch').addEventListener('input', function () { query = this.value.trim().toLowerCase(); selected = null; placePins(); renderPanel(); });
+$('mpSearch').addEventListener('keydown', function (e) { if (e.key === 'Enter') { const first = PINS.find(visible); if (first) select(first, true); } });
 $('mpLayer').addEventListener('change', function () { layer = this.value; if (selected && !visible(selected)) selected = null; placePins(); renderPanel(); });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && selected && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
@@ -900,10 +986,11 @@ $('mpEditBtn').addEventListener('click', function () {
   this.classList.toggle('on', editing);
   this.textContent = editing ? 'Exit Creative Mode' : 'Creative Mode';
   $('mpEdit').hidden = !editing;
+  if (editing) setSide(true);
   $('mpCoords').hidden = !editing;
   $('mpNote').textContent = editing
     ? 'Creative Mode: Click map to add pin, drag pins or line S/E handles to move, click pin to edit.'
-    : 'Drag to pan, scroll or pinch to zoom, tap a pin for its story.';
+    : 'Drag to pan, scroll or pinch to zoom, double-click to zoom in, tap a pin for its story.';
   if (editing) showPosOut();
   renderPanel();
   requestAnimationFrame(() => {
@@ -939,6 +1026,7 @@ $('mpDownloadHtml').addEventListener('click', function () {
   const panelContainer = docClone.querySelector('#mpPanel');
   if (panelContainer) panelContainer.innerHTML = '';
 
+  const st = docClone.querySelector('#mpStage'); if (st) { st.classList.remove('collapsed'); st.removeAttribute('style'); }
   let html = '<!DOCTYPE html>\n' + docClone.outerHTML;
   html = html.replace(/\/\* PINS_START \*\/[\s\S]*?\/\* PINS_END \*\//, '/* PINS_START */\n' + formatPinsCode() + '\n/* PINS_END */');
 
@@ -963,6 +1051,7 @@ $('mpReset').addEventListener('click', () => {
 /* ====================== START ====================== */
 function startWorld() { buildPins(); buildSystem(); renderPanel(); fit(); }
 (function init() {
+  syncNav(); if (narrow.matches) setSide(false);
   sizeCanvas();
   const useGenerated = () => {
     SW = 2152; SH = 1080; startWorld();
